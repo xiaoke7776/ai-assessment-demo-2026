@@ -182,6 +182,10 @@ body{
 .score-meta .cell .v{font-size:19px;font-weight:600;color:var(--ink)}
 .score-meta .cell .v.up{color:var(--good)}
 .score-meta .cell .v.down{color:var(--bad)}
+.score-meta .cell .gap{font-size:11.5px;margin-top:3px;letter-spacing:.2px}
+.score-meta .cell .gap.up{color:var(--good)}
+.score-meta .cell .gap.down{color:var(--bad)}
+.meta-note{font-size:11px;color:var(--ink4);margin-top:12px;letter-spacing:.2px}
 .verdict{margin-top:16px;padding:12px 15px;background:var(--accent-l);border-radius:8px;font-size:13.5px;color:#6b4f27;line-height:1.7}
 
 .q-result{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
@@ -283,7 +287,7 @@ const SCHOOLS = [
       {k:'去年录取率', v:'约 5%'}
     ],
     desc: '复旦高数是插班生中最难的一张卷。强调概念理解与严格证明，单纯刷计算题拿不到分。',
-    total: 100, estTime: '180 分钟',
+    total: 100, refLinePct: 76, estTime: '180 分钟',
     structure: [
       {k:'题量', v:'12', u:'题'},
       {k:'全卷满分', v:'400', u:'分'},
@@ -374,7 +378,7 @@ const SCHOOLS = [
       {k:'去年报录比', v:'约 20 : 1'}
     ],
     desc: '上理工高数以计算为主，题量大、步骤规范要求高。熟练度比理解深度更重要。',
-    total: 100, estTime: '120 分钟',
+    total: 100, refLinePct: 72, estTime: '120 分钟',
     structure: [
       {k:'题量', v:'15', u:'题'},
       {k:'全卷满分', v:'100', u:'分'},
@@ -458,7 +462,7 @@ const SCHOOLS = [
       {k:'难度对标', v:'六级 550+'}
     ],
     desc: '复旦英语重学术阅读与汉译英，写作要求观点密度而非套话，词汇考查偏学术搭配。',
-    total: 100, estTime: '120 分钟',
+    total: 100, refLinePct: 68, estTime: '120 分钟',
     structure: [
       {k:'题量', v:'10', u:'题'},
       {k:'全卷满分', v:'200', u:'分'},
@@ -534,7 +538,7 @@ const SCHOOLS = [
       {k:'难度对标', v:'六级 480+'}
     ],
     desc: '交大英语题量不大但每道都抠细节，词汇考查近义词辨析，翻译偏重句式转换。',
-    total: 100, estTime: '90 分钟',
+    total: 100, refLinePct: 78, estTime: '90 分钟',
     structure: [
       {k:'题量', v:'8', u:'题'},
       {k:'全卷满分', v:'100', u:'分'},
@@ -608,7 +612,7 @@ const SCHOOLS = [
       {k:'绩点门槛', v:'满绩 80%'}
     ],
     desc: '华理高数难度居中但题量紧，计算准确性要求高。专业科目因专业而异，多数理科专业加考化学或物理。',
-    total: 100, estTime: '120 分钟',
+    total: 100, refLinePct: 70, estTime: '120 分钟',
     structure: [
       {k:'题量', v:'12', u:'题'},
       {k:'全卷满分', v:'100', u:'分'},
@@ -693,7 +697,7 @@ const SCHOOLS = [
       {k:'难度对标', v:'六级 500+'}
     ],
     desc: '华理英语题量适中，主观题占比高。翻译与写作合计占一半分数，是拉开差距的地方。',
-    total: 100, estTime: '90 分钟',
+    total: 100, refLinePct: 68, estTime: '90 分钟',
     structure: [
       {k:'题量', v:'8', u:'题'},
       {k:'全卷满分', v:'100', u:'分'},
@@ -1134,6 +1138,7 @@ function calcScore(){
 
 function renderResult(){
   const p = S.paper, {got, full, pct} = calcScore();
+  const refLine = Math.round(full * (p.refLinePct || 72) / 100);
   const wrongQ = p.questions.filter(q=>q.got < q.points);
   app.innerHTML = `
     <div class="hd">
@@ -1147,11 +1152,16 @@ function renderResult(){
       <div class="score-meta">
         <div class="row">
           <div class="cell"><div class="k">得分率</div><div class="v">${pct}%</div></div>
-          <div class="cell"><div class="k">错题数</div><div class="v down">${wrongQ.length} 题</div></div>
+          <div class="cell"><div class="k">失分题</div><div class="v ${pct>=80?'':'down'}">${wrongQ.length} 题</div></div>
           <div class="cell"><div class="k">涉及知识点</div><div class="v">${[...new Set(wrongQ.flatMap(q=>q.kn))].length} 个</div></div>
-          <div class="cell"><div class="k">参考位置</div><div class="v">${pct>=85?'前 15%':pct>=70?'前 35%':'中位以下'}</div></div>
+          <div class="cell">
+            <div class="k">录取参考线</div>
+            <div class="v">${refLine} <span style="font-size:13px;color:var(--ink4);font-weight:400">/ ${full}</span></div>
+            <div class="gap ${got>=refLine?'up':'down'}">${got>=refLine ? `已超 ${got-refLine} 分` : `差 ${refLine-got} 分`}</div>
+          </div>
           ${S.level ? `<div class="cell"><div class="k">本次模拟水平</div><div class="v" style="color:var(--accent)">${LEVEL_NAME[S.level]||'随机'}</div></div>` : ''}
         </div>
+        <div class="meta-note">录取参考线按往年录取位次折算，为演示用示例值，非学校官方发布</div>
         <div class="verdict">${buildVerdict(pct, wrongQ)}</div>
       </div>
     </div>
