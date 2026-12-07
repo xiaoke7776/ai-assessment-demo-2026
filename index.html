@@ -1733,6 +1733,34 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
   });
 }
 
+/* ---------- 离线状态自检（地址后加 ?swcheck=1 才显示） ---------- */
+if(location.search.indexOf('swcheck') > -1){
+  window.addEventListener('load', async function(){
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#10312e;color:#fff;font:12px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:9px 14px;letter-spacing:.2px';
+    let msg = '正在检查…';
+    try{
+      if(!('serviceWorker' in navigator)){
+        msg = '本地文件模式（file://）：没有离线缓存，请用网址打开';
+      } else {
+        const reg = await navigator.serviceWorker.getRegistration();
+        msg = 'SW：' + (reg ? (reg.active ? '已激活' : '等待中') : '未注册');
+        msg += navigator.serviceWorker.controller ? ' · 已控制本页' : ' · 尚未控制本页（刷新一次）';
+        const keys = await caches.keys();
+        msg += ' ｜ 缓存：' + (keys.length ? keys.join('、') : '无');
+        if(keys.length){
+          const c = await caches.open(keys[keys.length-1]);
+          const hit = (await c.match('./index.html')) || (await c.match('./'));
+          msg += ' ｜ 页面已存：' + (hit ? '是' : '否');
+        }
+        msg += ' ｜ 网络：' + (navigator.onLine ? '在线' : '离线');
+      }
+    }catch(e){ msg = '检查失败：' + e.message; }
+    bar.textContent = msg;
+    document.body.appendChild(bar);
+  });
+}
+
 /* ---------- 启动 ---------- */
 /* 自测：?selftest=1 时跑一遍完整点击流程，结果写入 document.title */
 function selftest(){
