@@ -15,6 +15,8 @@
   --bad:#9c4239; --bad-bg:#f8e9e7;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* iPad / 触屏：去掉点击灰块与 300ms 延迟 */
+.btn,.mini,.school,.opt,.qr-head,.reset{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   background:var(--bg); color:var(--ink2);
@@ -244,7 +246,13 @@ body{
   .struct{grid-template-columns:repeat(2,1fr)}
   .kp-grid{grid-template-columns:1fr}
   .wrap{padding:26px 20px 60px}
-  .steps{display:none}
+  /* 窄屏改为只显示当前步骤，保住流程感 */
+  .steps{flex:1;justify-content:center}
+  .step{display:none}
+  .step.on{display:flex;font-size:12.5px}
+  .step.on .dot{display:none}
+  .step-sep{display:none}
+  .brand{font-size:15px}
   .score-hero{gap:24px}
 }
 </style>
