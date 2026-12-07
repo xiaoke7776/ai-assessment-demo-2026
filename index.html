@@ -259,6 +259,44 @@ body{
   .brand{font-size:15px}
   .score-hero{gap:24px}
 }
+/* ---------- 句子导航 ---------- */
+.sent-nav{display:flex;align-items:center;gap:9px;margin:0 0 9px}
+.sent-nav button{width:27px;height:27px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;color:var(--ink3);line-height:1}
+.sent-nav button:disabled{opacity:.3;cursor:default}
+.sent-nav .pos{font-size:12px;color:var(--ink4);letter-spacing:.3px}
+.sent-box{background:#fafbfa;border:1px solid var(--line2);border-radius:9px;padding:13px 15px}
+.sent-orig{font-size:14px;line-height:1.72;color:var(--ink);font-family:Georgia,"Songti SC",serif}
+.sent-orig mark{background:#f8e9e7;color:#9c4239;padding:0 2px;border-radius:3px}
+.sent-orig .okline{color:var(--ink2)}
+.sent-fix{margin-top:9px;font-size:13px;color:var(--good);line-height:1.6}
+.sent-note{margin-top:5px;font-size:12.5px;color:var(--ink3);line-height:1.68}
+.sent-none{margin-top:6px;font-size:12.5px;color:var(--ink4);font-style:italic}
+.sent-dots{display:flex;gap:5px;margin-top:11px}
+.sent-dots i{width:7px;height:7px;border-radius:50%;background:#dfe5e2;cursor:pointer;transition:transform .15s}
+.sent-dots i:hover{transform:scale(1.3)}
+.sent-dots i.bad{background:#c8948e}
+.sent-dots i.on{background:var(--accent)}
+
+/* ---------- 训练入口 ---------- */
+.train-h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+.train-h .t{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.3px}
+.train-h .s{font-size:12px;color:var(--ink4)}
+.train-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.train{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 17px 15px;display:flex;flex-direction:column;transition:border-color .2s,background .2s}
+.train .tg{font-size:10.5px;letter-spacing:1.3px;color:var(--accent);margin-bottom:8px}
+.train .tt{font-size:14px;font-weight:600;color:var(--ink);line-height:1.5;margin-bottom:6px}
+.train .td{font-size:12.5px;color:var(--ink3);line-height:1.65;flex:1}
+.train .tf{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.train .tm{font-size:11.5px;color:var(--ink4)}
+.train .go{font-size:12.5px;color:#fff;background:var(--brand);border:none;border-radius:7px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.train .go:hover{background:#0f3833}
+.train.started{border-color:#cfe0d5;background:#fbfdfc}
+.train.started .go{background:#e7efe8;color:#3f6b4a;cursor:default}
+.train .prog{height:4px;background:var(--line2);border-radius:2px;margin-top:11px;overflow:hidden}
+.train .prog i{display:block;height:100%;background:var(--good);width:0;transition:width .4s}
+@media (max-width:924px){
+  .train-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -804,7 +842,7 @@ const CHAPTER_ADVICE = {
 /* =========================================================
    状态与路由
    ========================================================= */
-const S = {view:'select', paper:null, answers:{}, expanded:{}, fromPhoto:{}};
+const S = {view:'select', paper:null, answers:{}, expanded:{}, fromPhoto:{}, sentIdx:{}, trains:{}, trainDefs:{}};
 const STEPS = [
   {id:'select', label:'选择院校'},
   {id:'paper', label:'生成试卷'},
@@ -839,6 +877,7 @@ function render(){
 
 function restart(){
   S.paper=null; S.answers={}; S.expanded={}; S.fromPhoto={};
+  S.sentIdx={}; S.trains={}; S.trainDefs={};
   go('select');
 }
 
@@ -955,7 +994,7 @@ function startExam(){
     if(q.steps && q.__orig.oks) q.steps.forEach((s,i)=>{ s.ok = q.__orig.oks[i]; });
     S.answers[q.id] = q.studentAnswer || '';
   });
-  S.level = null;
+  S.level = null; S.sentIdx = {}; S.trains = {};
   go('exam');
 }
 
@@ -1186,15 +1225,49 @@ function buildVerdict(pct, wrongQ){
   return `主要失分集中在 <b>${chs.join('、')}</b>。既有词汇与语法层面的硬伤，也有「意思对但语言不地道」的情况 —— 后者在主观题里扣分更隐蔽，是本次最值得优先修正的地方。`;
 }
 
-function renderResultItem(q){
-  const full = q.got >= q.points;
-  const zero = q.got === 0;
-  const mark = full ? '✓' : (zero ? '✕' : '△');
-  const markCls = full ? 'm-ok' : (zero ? 'm-no' : 'm-half');
-  const open = S.expanded[q.id] ? ' open' : '';
-  const hasSteps = q.steps && q.steps.length;
+/* ---------- 句子级批改 ---------- */
+function sentencesOf(t){
+  const out = [];
+  String(t||'').split(/\n\n/).forEach(par=>{
+    const m = par.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [par];
+    m.forEach(s=>{ const x = s.trim(); if(x) out.push(x); });
+  });
+  return out.length ? out : [String(t||'')];
+}
+function normText(s){
+  return String(s||'').toLowerCase().replace(/[^\w\s\u4e00-\u9fa5]/g,' ').replace(/\s+/g,' ').trim();
+}
+function sentIssues(q, s){
+  const t = normText(s);
+  return (q.errors||[]).filter(e=>{
+    const w = normText(e.wrong);
+    return w && t.indexOf(w) > -1;
+  });
+}
+function markWrong(s, wrong){
+  const i = s.toLowerCase().indexOf(String(wrong).toLowerCase());
+  if(i < 0) return escapeHtml(s);
+  return escapeHtml(s.slice(0,i)) + '<mark>' + escapeHtml(s.slice(i, i + wrong.length)) + '</mark>' + escapeHtml(s.slice(i + wrong.length));
+}
+function repaintBody(qid){
+  const q = S.paper.questions.find(x=>x.id===qid);
+  const el = document.getElementById('body-'+qid);
+  if(el) el.innerHTML = buildBody(q);
+}
+function moveSent(qid, d){
+  const q = S.paper.questions.find(x=>x.id===qid);
+  const sents = sentencesOf(q.studentAnswer);
+  let i = (S.sentIdx[qid]||0) + d;
+  S.sentIdx[qid] = Math.max(0, Math.min(sents.length-1, i));
+  repaintBody(qid);
+}
+function jumpSent(qid, i){ S.sentIdx[qid] = i; repaintBody(qid); }
 
+function buildBody(q){
+  const full = q.got >= q.points;
+  const hasSteps = q.steps && q.steps.length;
   let body = '';
+
   body += `<div class="kv"><div class="k">你的作答</div><div class="v ${full?'':'wrong'}">${escapeHtml(q.studentAnswer||'（未作答）').replace(/\n/g,'<br>')}</div></div>`;
   if(!full){
     body += `<div class="kv"><div class="k">参考答案</div><div class="v right">${escapeHtml(q.answer).replace(/\n/g,'<br>')}</div></div>`;
@@ -1210,17 +1283,33 @@ function renderResultItem(q){
         </div>`).join('')}
     </div>`;
   }
+
+  /* 逐句精读：把作文/翻译拆成句子，逐句给诊断 */
   if(q.errors && q.errors.length && q.got < q.points){
+    const sents = sentencesOf(q.studentAnswer);
+    const badCount = sents.filter(s=>sentIssues(q,s).length).length;
+    const cur = Math.min(S.sentIdx[q.id]||0, sents.length-1);
+    const s = sents[cur];
+    const issues = sentIssues(q, s);
     body += `<div class="steps-list">
-      <div style="font-size:11.5px;color:var(--ink4);letter-spacing:.6px;margin-bottom:10px">语言问题与改法</div>
-      ${q.errors.map(e=>`
-        <div style="margin-bottom:11px;font-size:13.5px;line-height:1.7">
-          <div style="color:var(--bad)">原句　${escapeHtml(e.wrong)}</div>
-          <div style="color:var(--good)">改为　${escapeHtml(e.fix)}</div>
-          <div style="color:var(--ink3);font-size:12.5px;margin-top:2px">${escapeHtml(e.note)}</div>
-        </div>`).join('')}
+      <div style="font-size:11.5px;color:var(--ink4);letter-spacing:.6px;margin-bottom:10px">逐句精读 · 共 ${sents.length} 句，其中 ${badCount} 句有问题</div>
+      <div class="sent-nav">
+        <button onclick="moveSent(${q.id},-1)" ${cur===0?'disabled':''} aria-label="上一句">←</button>
+        <span class="pos">第 ${cur+1} 句 / ${sents.length}</span>
+        <button onclick="moveSent(${q.id},1)" ${cur===sents.length-1?'disabled':''} aria-label="下一句">→</button>
+      </div>
+      <div class="sent-box">
+        <div class="sent-orig">${issues.length ? markWrong(s, issues[0].wrong) : escapeHtml(s)}</div>
+        ${issues.length
+          ? issues.map(e=>`<div class="sent-fix">改为　${escapeHtml(e.fix)}</div><div class="sent-note">${escapeHtml(e.note)}</div>`).join('')
+          : `<div class="sent-none">这句没有语言问题</div>`}
+      </div>
+      <div class="sent-dots">
+        ${sents.map((x,i)=>`<i class="${sentIssues(q,x).length?'bad':''}${i===cur?' on':''}" onclick="jumpSent(${q.id},${i})" title="第 ${i+1} 句"></i>`).join('')}
+      </div>
     </div>`;
   }
+
   if(q.similar && q.similar.length){
     body += `<div style="margin-top:13px;padding-top:13px;border-top:1px dashed var(--line)">
       <div style="font-size:11.5px;color:var(--ink4);letter-spacing:.6px;margin-bottom:8px">类似表达 · 可直接替换</div>
@@ -1234,6 +1323,15 @@ function renderResultItem(q){
       <span class="tag ch">${q.chapter}</span>
       ${q.kn.map(k=>`<span class="tag">${escapeHtml(k)}</span>`).join('')}
     </div>`;
+  return body;
+}
+
+function renderResultItem(q){
+  const full = q.got >= q.points;
+  const zero = q.got === 0;
+  const mark = full ? '✓' : (zero ? '✕' : '△');
+  const markCls = full ? 'm-ok' : (zero ? 'm-no' : 'm-half');
+  const open = S.expanded[q.id] ? ' open' : '';
 
   return `<div class="q-result">
     <div class="qr-head" onclick="toggleQ(${q.id})">
@@ -1241,7 +1339,7 @@ function renderResultItem(q){
       <span class="qr-title">第 ${q.id} 题 · ${q.type}题 · ${escapeHtml(q.chapter)}</span>
       <span class="qr-score">${q.got} <small>/ ${q.points} 分</small></span>
     </div>
-    <div class="qr-body${open}" id="body-${q.id}">${body}</div>
+    <div class="qr-body${open}" id="body-${q.id}">${buildBody(q)}</div>
   </div>`;
 }
 
@@ -1252,6 +1350,42 @@ function toggleQ(id){
 }
 
 /* ---------- 7. 学习计划 ---------- */
+/* ---------- 计划页：薄弱项训练入口 ---------- */
+function renderTrainCard(def){
+  const st = S.trains[def.id];
+  const unit = def.id === 't3' ? '套' : '题';
+  const pct = st ? Math.round(st.done / st.n * 100) : 0;
+  return `<div class="train${st?' started':''}" id="train-${def.id}">
+    <div class="tg">${escapeHtml(def.tag)}</div>
+    <div class="tt">${escapeHtml(def.title)}</div>
+    <div class="td">${escapeHtml(def.desc)}</div>
+    ${st ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}
+    <div class="tf">
+      <span class="tm">${def.n} ${unit} · 约 ${def.min} 分钟</span>
+      ${st
+        ? `<button class="go" onclick="doTrain('${def.id}')">${st.done>=st.n?'已完成':'继续 '+st.done+'/'+st.n}</button>`
+        : `<button class="go" onclick="startTrain('${def.id}')">进入训练</button>`}
+    </div>
+  </div>`;
+}
+function startTrain(id){
+  const def = S.trainDefs[id];
+  if(!def) return;
+  S.trains[id] = {done:0, n:def.n};
+  repaintTrain(id);
+}
+function doTrain(id){
+  const def = S.trainDefs[id], st = S.trains[id];
+  if(!def || !st) return;
+  if(st.done < def.n) st.done++;
+  repaintTrain(id);
+}
+function repaintTrain(id){
+  const def = S.trainDefs[id];
+  const el = document.getElementById('train-'+id);
+  if(el && def) el.outerHTML = renderTrainCard(def);
+}
+
 function renderPlan(){
   const p = S.paper;
   const wrongQ = p.questions.filter(q=>q.got < q.points);
@@ -1318,6 +1452,32 @@ function renderPlan(){
       </div>
     </div>`;
 
+  /* 训练入口：从本次失分直接生成三张训练卡 */
+  const isEng = /英语/.test(p.subject);
+  const ch0 = scored[0] || {ch:'基础巩固'};
+  const ch1 = scored[1] || ch0;
+  const knOf = (ch)=> (wrongQ.filter(q=>q.chapter===ch).map(q=>q.kn&&q.kn[0]).filter(Boolean)[0] || ch);
+  const errCnt = p.questions.reduce((s,q)=>s+((q.errors&&q.errors.length)||0),0);
+
+  const tDefs = [
+    { id:'t1', tag:'专项训练',
+      title:`${ch0.ch} · 同类题突破`,
+      desc:`围绕「${knOf(ch0.ch)}」抽 20 道同类题，每题做完立刻对照采分点，错在第几步当时就知道。`,
+      n:20, min:45 },
+    { id:'t2', tag: isEng ? '句子改写' : '步骤分训练',
+      title:`${ch1.ch} · ${isEng ? '病句重写' : '过程分补全'}`,
+      desc: isEng
+        ? `把本卷的 ${errCnt} 处语病集中重写，每句都要写出改写理由，写完对比原句看差在哪。`
+        : `把本卷失分的步骤单独重做，只写过程不写答案，练的是拿分的手感。`,
+      n:15, min:35 },
+    { id:'t3', tag:'阶段复测',
+      title:'同难度卷 · 验证提分',
+      desc:'同院校同难度重新生成一张，只抽本周补过的章节，看分数有没有真的动。',
+      n:1, min:120 }
+  ];
+  S.trainDefs = {};
+  tDefs.forEach(d=>{ S.trainDefs[d.id] = d; });
+
   app.innerHTML = `
     <div class="hd">
       <div class="eyebrow">Step 05 · <b>强化学习计划</b></div>
@@ -1326,6 +1486,12 @@ function renderPlan(){
     </div>
 
     <div class="kp-grid">${kpCards}</div>
+
+    <div class="train-h">
+      <span class="t">从今天开始做的三件事</span>
+      <span class="s">按本次失分自动生成 · 点开就能练</span>
+    </div>
+    <div class="train-grid">${tDefs.map(renderTrainCard).join('')}</div>
 
     <div class="plan">
       <h3>${p.school} · ${p.subject} ${lastNo} 周强化方案</h3>
@@ -1400,6 +1566,37 @@ function selftest(){
         if(document.querySelectorAll('.kp').length < 1) throw new Error('no kp');
       });
       step('restoreAfterRandom', ()=>{ startExam(); if(S.level!==null) throw new Error('level not cleared'); });
+      step('trainCards', ()=>{
+        pickPaper('ecust-eng'); startExam(); go('plan');
+        const n = document.querySelectorAll('.train').length;
+        if(n !== 3) throw new Error('train cards='+n);
+      });
+      step('startTrain', ()=>{
+        startTrain('t1');
+        const el = document.getElementById('train-t1');
+        if(!el || !el.classList.contains('started')) throw new Error('not started');
+        if(!el.querySelector('.prog')) throw new Error('no progress bar');
+      });
+      step('doTrainCounter', ()=>{
+        doTrain('t1'); doTrain('t1');
+        const t = document.querySelector('#train-t1 .go').textContent;
+        if(!/继续 2\/20/.test(t)) throw new Error('got '+t);
+      });
+      step('sentenceNav', ()=>{
+        go('result'); toggleQ(4);
+        const nav = document.querySelector('#body-4 .sent-nav');
+        if(!nav) throw new Error('no sentence nav');
+        const before = nav.querySelector('.pos').textContent;
+        moveSent(4, 1);
+        const after = document.querySelector('#body-4 .sent-nav .pos').textContent;
+        if(before === after) throw new Error('nav stuck at '+before);
+        if(!document.querySelectorAll('#body-4 .sent-dots i').length) throw new Error('no dots');
+      });
+      step('jumpSent', ()=>{
+        jumpSent(4, 0);
+        const t = document.querySelector('#body-4 .sent-nav .pos').textContent;
+        if(!/第 1 句/.test(t)) throw new Error('jump failed: '+t);
+      });
       document.title = 'SELFTEST ' + log.join(' | ');
     }, 3200);
   }, 3200);
