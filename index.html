@@ -1351,6 +1351,15 @@ function escapeHtml(s){
     .replace(/"/g,'&quot;');
 }
 
+/* ---------- 离线缓存 ---------- */
+/* 部署在 https 下时注册 SW，让 iPad「添加到主屏幕」后断网也能打开。
+   本地 file:// 打开时自动跳过，不影响双击使用。 */
+if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
 /* ---------- 启动 ---------- */
 /* 自测：?selftest=1 时跑一遍完整点击流程，结果写入 document.title */
 function selftest(){
