@@ -2,7 +2,7 @@
    策略：网络优先，失败回退缓存。
    有网时永远拿最新版，没网时用上次缓存的版本，不会白屏。 */
 
-const CACHE = 'cts-demo-v4';
+const CACHE = 'cts-demo-v5';
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {

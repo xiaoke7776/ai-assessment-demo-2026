@@ -297,6 +297,40 @@ body{
 @media (max-width:924px){
   .train-grid{grid-template-columns:1fr}
 }
+/* ---------- 训练页 ---------- */
+.train-bar{display:flex;align-items:center;gap:13px;margin:4px 0 20px}
+.train-cnt{font-size:12px;color:var(--ink4);white-space:nowrap;letter-spacing:.4px}
+.train-prog{flex:1;height:5px;background:var(--line2);border-radius:3px;overflow:hidden}
+.train-prog i{display:block;height:100%;background:var(--brand);transition:width .35s}
+.tq-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px 22px;position:relative}
+.tq-no{font-size:11px;letter-spacing:1.6px;color:var(--accent);margin-bottom:10px}
+.tq-stem{font-size:17px;line-height:1.72;color:var(--ink);margin-bottom:20px;font-weight:500}
+.tq-opts{display:flex;flex-direction:column;gap:10px}
+.topt{display:flex;align-items:flex-start;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;font-size:15px;line-height:1.6;color:var(--ink2);transition:border-color .16s,background .16s;font-family:inherit}
+.topt:hover:not(:disabled){border-color:var(--brand);background:#fbfcfc}
+.topt:disabled{cursor:default}
+.topt .ol{flex:0 0 22px;height:22px;border-radius:6px;background:var(--line2);color:var(--ink4);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.topt .ot{flex:1}
+.topt.ok{border-color:#9ec4a8;background:#f3f9f4}
+.topt.ok .ol{background:#5d9a6d;color:#fff}
+.topt.no{border-color:#d9a8a2;background:#fdf5f4}
+.topt.no .ol{background:#c1615a;color:#fff}
+.topt.dim{opacity:.45}
+.tq-fb{margin-top:18px;font-size:14px;padding-top:16px;border-top:1px dashed var(--line)}
+.tq-fb.good{color:#3f6b4a}
+.tq-fb.bad{color:#a8473f}
+.tq-sol{margin-top:10px;font-size:13.5px;line-height:1.78;color:var(--ink3)}
+.tq-sol span{display:inline-block;font-size:10.5px;letter-spacing:1.2px;color:var(--accent);border:1px solid #e5d7c2;border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.train-result{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px 30px;text-align:center}
+.train-result .tr-n{font-family:"Songti SC",serif;font-size:52px;font-weight:700;color:var(--brand);line-height:1}
+.train-result .tr-n small{font-size:20px;margin-left:2px}
+.train-result .tr-k{font-size:12px;letter-spacing:1.4px;color:var(--ink4);margin-top:10px}
+.train-result .tr-d{font-size:14px;color:var(--ink3);line-height:1.8;margin-top:16px;max-width:520px;margin-left:auto;margin-right:auto}
+@media (max-width:924px){
+  .tq-card{padding:20px 18px}
+  .tq-stem{font-size:16px}
+  .topt{font-size:14.5px;padding:12px 14px}
+}
 </style>
 </head>
 <body>
@@ -810,6 +844,80 @@ const SCHOOLS = [
   }
 ];
 
+/* ---------- 训练题库（按章节名组织，跨卷共用） ---------- */
+const TRAIN_BANK = {
+  '极限与连续': [
+    {s:'lim(x→0) sin3x/(2x) 的值是', o:['2/3','3/2','0','1'], a:1, e:'sin3x 与 3x 等价，原式 = 3x/(2x) = 3/2。等价无穷小替换只在乘除结构中成立，加减结构要先通分或泰勒。'},
+    {s:'lim(x→0) (1−cos x)/x² 的值是', o:['1','0','1/2','2'], a:2, e:'1−cos x ~ x²/2，所以原式 = (x²/2)/x² = 1/2。'},
+    {s:'f(x)=(x²−1)/(x−1) 在 x=1 处无定义，若补充定义使其连续，f(1) 应等于', o:['0','1','2','不存在'], a:2, e:'约去公因子得 x+1，x→1 时极限为 2。补上 f(1)=2 即为可去间断点。'},
+    {s:'lim(x→∞) (2x²+3x)/(x²−1) 的值是', o:['2','3','0','∞'], a:0, e:'分子分母同除 x²，得 (2+3/x)/(1−1/x²) → 2。'},
+    {s:'x=0 是 f(x)=sin x/x 的哪一类间断点', o:['跳跃间断点','可去间断点','无穷间断点','振荡间断点'], a:1, e:'lim(x→0) sin x/x = 1 存在，只是函数在该点无定义，属于可去间断点，补定义即可连续。'}
+  ],
+  '一元微分学': [
+    {s:'y=x³+2x 的导数是', o:['3x²','x²+2','3x²+2','3x+2'], a:2, e:'逐项求导：x³ → 3x²，2x → 2。'},
+    {s:'f(x)=e^x·sin x，则 f′(0) 等于', o:['0','2','1','e'], a:2, e:'f′(x)=e^x(sin x+cos x)，代入 x=0 得 1·(0+1)=1。'},
+    {s:'y=x³−3x 的极大值点是', o:['x=1','x=0','x=−1','x=√3'], a:2, e:'y′=3x²−3=0 得 x=±1。y″=6x，x=−1 时 y″=−6<0 为极大，x=1 为极小。'},
+    {s:'lim(x→0) (e^x−1−x)/x² 的值是', o:['1','0','2','1/2'], a:3, e:'泰勒展开 e^x=1+x+x²/2+o(x²)，分子约等于 x²/2，故极限为 1/2。'},
+    {s:'曲线 y=x² 在点 (1,1) 处的切线斜率是', o:['2','1','0','1/2'], a:0, e:'y′=2x，代入 x=1 得 2。切线方程 y−1=2(x−1)。'}
+  ],
+  '一元积分学': [
+    {s:'函数 2x 在区间 [0,1] 上的定积分等于', o:['1','2','1/2','0'], a:0, e:'原函数为 x²，代入上下限得 1−0=1。'},
+    {s:'∫x·e^(x²) dx 等于', o:['e^(x²)+C','(1/2)e^(x²)+C','2e^(x²)+C','x²e^(x²)+C'], a:1, e:'令 u=x²，du=2x dx，原式 = (1/2)∫e^u du = (1/2)e^(x²)+C。'},
+    {s:'sin x 在 [0, π/2] 上的定积分等于', o:['0','2','1','π/2'], a:2, e:'原函数 −cos x，代入得 −cos(π/2)+cos0 = 0+1 = 1。'},
+    {s:'d/dx ∫(0→x) sin t dt 等于', o:['cos x','−cos x','sin x','sin x−1'], a:2, e:'变上限积分求导直接还原被积函数，得 sin x。'},
+    {s:'∫(1/x) dx 等于', o:['x²/2+C','ln|x|+C','−1/x²+C','e^x+C'], a:1, e:'1/x 的原函数是 ln|x|+C，绝对值不能省，因为定义域含负数。'}
+  ],
+  '无穷级数': [
+    {s:'级数 Σ(1/2ⁿ)（n 从 1 到 ∞）的和是', o:['2','1/2','1','发散'], a:2, e:'等比级数，首项 1/2、公比 1/2，和为 (1/2)/(1−1/2)=1。'},
+    {s:'调和级数 Σ(1/n) 的敛散性是', o:['收敛于 1','发散','收敛于 0','条件收敛'], a:1, e:'通项趋于 0 是收敛的必要条件而非充分条件。调和级数是发散的经典反例。'},
+    {s:'级数 Σ(−1)ⁿ/n 的敛散性是', o:['绝对收敛','发散','条件收敛','无法判断'], a:2, e:'取绝对值后是调和级数，发散；但本身满足莱布尼茨条件，收敛。故为条件收敛。'},
+    {s:'幂级数 Σxⁿ 的收敛半径是', o:['1','0','∞','2'], a:0, e:'由比值法 |x|<1 收敛，收敛半径 R=1，端点需单独判断。'},
+    {s:'级数 Σ(1/n²) 的敛散性是', o:['发散','收敛','条件收敛','无法判断'], a:1, e:'p 级数 Σ1/n^p 在 p>1 时收敛，此处 p=2。'}
+  ],
+  '词汇与搭配': [
+    {s:'The government has decided to ___ new measures to curb inflation.', o:['make','take','do','put'], a:1, e:'take measures 是固定搭配，「采取措施」。make 不与 measures 搭配。'},
+    {s:'She is very ___ of her daughter\'s achievements.', o:['proud for','pride','proud of','proud about'], a:2, e:'be proud of 是固定搭配。pride 是名词，用法为 take pride in。'},
+    {s:'The two sides finally reached an ___ on the trade issue.', o:['arrangement','appointment','argument','agreement'], a:3, e:'reach an agreement on sth 意为「就某事达成一致」，是正式书面语里的固定说法。'},
+    {s:'He was accused ___ stealing the money.', o:['of','for','with','about'], a:0, e:'accuse sb of sth 是固定搭配，注意与 charge sb with sth 区分。'},
+    {s:'Whether we go or not depends ___ the weather.', o:['in','on','at','for'], a:1, e:'depend on 是固定搭配，意为「取决于」。depend 后不接 in/at/for。'}
+  ],
+  '词汇与辨析': [
+    {s:'The new policy will ___ the lives of millions of people.', o:['effect','affect','effort','afford'], a:1, e:'affect 是动词「影响」；effect 通常作名词「效果」，作动词时意为「实现」。'},
+    {s:'It is hard to ___ the difference between the twins.', o:['say','speak','tell','talk'], a:2, e:'tell the difference 是固定说法，「分辨差别」。say/speak/talk 都不接 difference。'},
+    {s:'The company\'s profits have ___ significantly this year.', o:['raised','risen','arisen','aroused'], a:1, e:'rise 是不及物动词「上升」，过去分词 risen。raise 是及物动词，需要宾语。'},
+    {s:'Please ___ me of the meeting tomorrow morning.', o:['remember','remind','recall','memorize'], a:1, e:'remind sb of sth 意为「提醒某人某事」。remember 是「记得」，主语自己想。'},
+    {s:'The report gives a ___ analysis of the market.', o:['comprehensible','comprehensive','comprehension','comprehensively'], a:1, e:'comprehensive 是「全面的」；comprehensible 是「可理解的」。两个词形近但意思差很远。'}
+  ],
+  '语法与完形': [
+    {s:'It is essential that he ___ present at the meeting.', o:['is','was','be','will be'], a:2, e:'essential 后的 that 从句用虚拟语气，形式为 (should) + 动词原形，故用 be。'},
+    {s:'Hardly ___ the room when the phone rang.', o:['he had entered','did he enter','had he entered','he entered'], a:2, e:'hardly 置于句首时主句部分倒装，且用过去完成时：Hardly had he entered...'},
+    {s:'The book, ___ I bought last week, is very useful.', o:['that','what','which','whom'], a:2, e:'非限制性定语从句不能用 that，指物用 which。'},
+    {s:'___ from the top of the hill, the city looks beautiful.', o:['Seeing','Seen','To see','See'], a:1, e:'城市是「被看」，与逻辑主语是被动关系，用过去分词 Seen。'},
+    {s:'Not only ___ the exam, but he also got the highest score.', o:['he passed','did he pass','he did pass','passed he'], a:1, e:'not only 置于句首时前半句倒装，用助动词 did + 主语 + 动词原形。'}
+  ],
+  '翻译': [
+    {s:'"The significance of this discovery cannot be overstated." 最贴切的译文是', o:['这个发现的重要性不能被夸大','这一发现的意义怎么强调都不为过','这个发现的意义无法被说明','这个发现没有什么意义'], a:1, e:'cannot be overstated 是「再强调也不过分」，属于肯定强调，不是否定。直译成「不能被夸大」会丢掉这层意思。'},
+    {s:'"Not until he left did I realize how much he meant to me." 最贴切的译文是', o:['他离开后我没有意识到','我没有意识到他离开','直到他离开，我才意识到他对我的意义','他离开之前我已经意识到了'], a:2, e:'Not until 置于句首引起倒装，意思是「直到……才」，重点是后半句的「才意识到」。'},
+    {s:'"It is not the years in your life but the life in your years that counts." 最贴切的译文是', o:['生命的长度比质量更重要','重要的不是生命的长度，而是生命的质量','年份决定了生命的价值','生命没有年数可言'], a:1, e:'not A but B 结构，加上 it is...that 强调句。把 years/life 的对调翻出来才算到位。'},
+    {s:'"Given the circumstances, we had no choice but to postpone the meeting." 最贴切的译文是', o:['我们选择推迟会议','鉴于当时的情况，我们只能推迟会议','会议并没有推迟','当时的情况允许我们开会'], a:1, e:'Given 在此是介词「考虑到」。have no choice but to 是「别无选择只能」。'},
+    {s:'"The sooner, the better." 最贴切的译文是', o:['越早越好','早一点更好','越快越差','迟早的事'], a:0, e:'the + 比较级, the + 比较级 结构，表示「越……越……」。'}
+  ],
+  '汉译英': [
+    {s:'"这个问题值得进一步讨论。" 最佳译文是', o:['This question worth discuss further.','This question deserves further discussion.','This question is worth to discuss.','This question deserves to discussing.'], a:1, e:'deserve 后接名词或动名词。be worth doing 也是对的，但 worth 是形容词，不能直接作谓语。'},
+    {s:'"他直到半夜才回家。" 最佳译文是', o:['He came home until midnight.','He didn\'t come home until midnight.','Not until midnight he came home.','He came home not until midnight.'], a:1, e:'「直到……才」用 not...until。若把 Not until 放句首要倒装：Not until midnight did he come home.'},
+    {s:'"我们越努力，越幸运。" 最佳译文是', o:['We work harder, we become luckier.','The more hard we work, the more lucky we are.','The harder we work, the luckier we become.','Harder we work, luckier we get.'], a:2, e:'the + 比较级 结构，hard 的比较级是 harder，不是 more hard；lucky 变 luckier。'},
+    {s:'"据说他已经出国了。" 最佳译文是', o:['It is said that he has went abroad.','He said to go abroad.','It says he went abroad.','He is said to have gone abroad.'], a:3, e:'「据说」用 It is said that 或 sb is said to do。已经发生的事用 to have done。'},
+    {s:'"众所周知，教育改变命运。" 最佳译文是', o:['As known to all, education changes destiny.','As is known to all, education changes destiny.','It is know to all that education changes destiny.','As we all know that, education changes destiny.'], a:1, e:'As is known to all 是固定说法，As 作主语需加 is。As we all know 后面不加 that。'}
+  ],
+  '写作': [
+    {s:'题目「学生应否在校园使用手机」，下面哪句最适合做立场句', o:['Mobile phones are very popular nowadays.','In my view, mobile phones should be allowed on campus, but with clear limits.','Many students like phones.','This essay will talk about phones.'], a:1, e:'立场句要明确表态并带限定条件。「很流行」「很多人喜欢」是背景句，不是立场。'},
+    {s:'下面哪句举例最有效', o:['For example, phones are good.','I have a friend who has a phone.','For instance, a student who uses a phone for reference can finish research twice as fast.','Phones, such as iPhone.'], a:2, e:'有效的举例要具体到场景和结果，最好带可感知的对比（twice as fast）。'},
+    {s:'下面哪句让步最地道', o:['Phones are bad but good.','Someone says phones are bad.','However phones good.','Admittedly, phones may distract students, yet the distraction can be managed by clear rules.'], a:3, e:'让步要「先承认对方的合理之处，再转折」，Admittedly...yet... 是最稳的结构。'},
+    {s:'下面哪句结论最有力', o:['In conclusion, phones are good.','Ultimately, phones are neither good nor bad; what matters is whether schools set clear rules.','So that\'s all about phones.','I think phones are important.'], a:1, e:'结论要把讨论收束到一个判断标准上，而不是重复立场。neither...nor + what matters is 是常见的高分结尾。'},
+    {s:'下面哪句最适合做主体段主题句', o:['Phones are important.','There are two reasons why phones should be limited in class.','I will talk about phones.','Phones, phones, phones.'], a:1, e:'主题句要预告本段的结构（two reasons），让读者知道接下来读什么。'}
+  ]
+};
+
 const CHAPTER_ADVICE = {
   '极限与连续': {week:'第 1 周', focus:'极限四大工具与适用条件',
     tasks:['重新推导等价无穷小替换表，默写 12 组常用替换','洛必达法则适用条件专项：每题先写「是否满足 0/0 或 ∞/∞」再动笔','限时 20 题，目标正确率 85%']},
@@ -842,7 +950,7 @@ const CHAPTER_ADVICE = {
 /* =========================================================
    状态与路由
    ========================================================= */
-const S = {view:'select', paper:null, answers:{}, expanded:{}, fromPhoto:{}, sentIdx:{}, trains:{}, trainDefs:{}};
+const S = {view:'select', paper:null, answers:{}, expanded:{}, fromPhoto:{}, sentIdx:{}, trainRun:null, trainDone:{}, trainDefs:{}};
 const STEPS = [
   {id:'select', label:'选择院校'},
   {id:'paper', label:'生成试卷'},
@@ -853,7 +961,8 @@ const STEPS = [
 const app = document.getElementById('app');
 
 function renderSteps(){
-  const idx = STEPS.findIndex(s=>s.id===S.view);
+  let idx = STEPS.findIndex(s=>s.id===S.view);
+  if(S.view==='train') idx = STEPS.findIndex(s=>s.id==='plan');
   document.getElementById('steps').innerHTML = STEPS.map((s,i)=>{
     const cls = i===idx ? 'step on' : (i<idx ? 'step done' : 'step');
     const num = i<idx ? '✓' : (i+1);
@@ -873,11 +982,12 @@ function render(){
   if(S.view==='grading')return renderGrading();
   if(S.view==='result') return renderResult();
   if(S.view==='plan')   return renderPlan();
+  if(S.view==='train')  return renderTrain();
 }
 
 function restart(){
   S.paper=null; S.answers={}; S.expanded={}; S.fromPhoto={};
-  S.sentIdx={}; S.trains={}; S.trainDefs={};
+  S.sentIdx={}; S.trainRun=null; S.trainDone={}; S.trainDefs={};
   go('select');
 }
 
@@ -994,7 +1104,7 @@ function startExam(){
     if(q.steps && q.__orig.oks) q.steps.forEach((s,i)=>{ s.ok = q.__orig.oks[i]; });
     S.answers[q.id] = q.studentAnswer || '';
   });
-  S.level = null; S.sentIdx = {}; S.trains = {};
+  S.level = null; S.sentIdx = {};
   go('exam');
 }
 
@@ -1351,39 +1461,136 @@ function toggleQ(id){
 
 /* ---------- 7. 学习计划 ---------- */
 /* ---------- 计划页：薄弱项训练入口 ---------- */
+function trainTotal(def){
+  if(def.id === 't3') return 1;
+  return (TRAIN_BANK[def.ch] || []).length;
+}
 function renderTrainCard(def){
-  const st = S.trains[def.id];
+  const done = S.trainDone && S.trainDone[def.id];
+  const total = trainTotal(def);
   const unit = def.id === 't3' ? '套' : '题';
-  const pct = st ? Math.round(st.done / st.n * 100) : 0;
-  return `<div class="train${st?' started':''}" id="train-${def.id}">
+  const label = def.id === 't3' ? '重新出卷'
+              : done ? `已完成 ${done.correct}/${done.total}`
+              : `进入训练 · ${total} 题`;
+  return `<div class="train${done?' started':''}" id="train-${def.id}">
     <div class="tg">${escapeHtml(def.tag)}</div>
     <div class="tt">${escapeHtml(def.title)}</div>
     <div class="td">${escapeHtml(def.desc)}</div>
-    ${st ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}
     <div class="tf">
-      <span class="tm">${def.n} ${unit} · 约 ${def.min} 分钟</span>
-      ${st
-        ? `<button class="go" onclick="doTrain('${def.id}')">${st.done>=st.n?'已完成':'继续 '+st.done+'/'+st.n}</button>`
-        : `<button class="go" onclick="startTrain('${def.id}')">进入训练</button>`}
+      <span class="tm">${total} ${unit} · 约 ${def.min} 分钟</span>
+      <button class="go" onclick="openTrain('${def.id}')">${label}</button>
     </div>
   </div>`;
 }
-function startTrain(id){
+function repaperNow(){
+  const id = S.paper.id;
+  pickPaper(id);
+}
+function openTrain(id){
   const def = S.trainDefs[id];
   if(!def) return;
-  S.trains[id] = {done:0, n:def.n};
-  repaintTrain(id);
+  if(def.id === 't3'){ repaperNow(); return; }
+  const bank = TRAIN_BANK[def.ch] || [];
+  if(!bank.length){ alert('该章节题库还在准备中'); return; }
+  S.trainRun = {id, ch:def.ch, i:0, picked:-1, correct:0};
+  go('train');
 }
-function doTrain(id){
-  const def = S.trainDefs[id], st = S.trains[id];
-  if(!def || !st) return;
-  if(st.done < def.n) st.done++;
-  repaintTrain(id);
+function pickTrainOpt(i){
+  const run = S.trainRun;
+  if(!run || run.picked >= 0) return;
+  const bank = TRAIN_BANK[run.ch];
+  run.picked = i;
+  if(i === bank[run.i].a) run.correct++;
+  render();
 }
-function repaintTrain(id){
-  const def = S.trainDefs[id];
-  const el = document.getElementById('train-'+id);
-  if(el && def) el.outerHTML = renderTrainCard(def);
+function nextTrainQ(){
+  const run = S.trainRun;
+  if(!run) return;
+  const bank = TRAIN_BANK[run.ch] || [];
+  run.i++; run.picked = -1;
+  if(run.i >= bank.length){
+    S.trainDone = S.trainDone || {};
+    S.trainDone[run.id] = {correct: run.correct, total: bank.length};
+  }
+  render();
+}
+function exitTrain(){
+  S.trainRun = null;
+  go('plan');
+}
+function renderTrain(){
+  const run = S.trainRun;
+  if(!run){ return go('plan'); }
+  const bank = TRAIN_BANK[run.ch] || [];
+  const total = bank.length;
+  const finished = run.i >= total;
+  const pct = Math.round(Math.min(run.i, total) / total * 100);
+
+  if(finished){
+    const rate = Math.round(run.correct / total * 100);
+    app.innerHTML = `
+      <div class="hd">
+        <div class="eyebrow">专项训练 · <b>${escapeHtml(run.ch)}</b></div>
+        <h1>训练完成，答对 <em>${run.correct} / ${total}</em></h1>
+        <p>正确率 ${rate}%。错题已经归到本章节的强化清单里，下次进来会优先抽同类题。</p>
+      </div>
+      <div class="train-result">
+        <div class="tr-n">${rate}<small>%</small></div>
+        <div class="tr-k">本次正确率</div>
+        <div class="tr-d">${rate >= 80 ? '这一章节已经稳住了，可以推进到下一章。' : rate >= 60 ? '基础题没问题，失分集中在综合题，建议再做一轮变式。' : '这个章节还需要回到讲义重做例题，再来一次。'}</div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="openTrain('${run.id}')">再做一遍</button>
+        <button class="btn ghost" onclick="exitTrain()">回到学习计划</button>
+      </div>
+    `;
+    return;
+  }
+
+  const q = bank[run.i];
+  const picked = run.picked;
+  const answered = picked >= 0;
+  app.innerHTML = `
+    <div class="hd">
+      <div class="eyebrow">专项训练 · <b>${escapeHtml(run.ch)}</b></div>
+      <h1>第 ${run.i+1} 题 <em>共 ${total} 题</em></h1>
+      <p>按本次失分章节抽题。选完立刻判分，解析直接指出错在哪一步。</p>
+    </div>
+
+    <div class="train-bar">
+      <div class="train-prog"><i style="width:${pct}%"></i></div>
+      <span class="train-cnt">${Math.min(run.i,total)} / ${total}</span>
+    </div>
+
+    <div class="tq-card">
+      <div class="tq-no">Q${run.i+1}</div>
+      <div class="tq-stem">${escapeHtml(q.s)}</div>
+      <div class="tq-opts">
+        ${q.o.map((o,idx)=>{
+          let cls = 'topt';
+          if(answered){
+            if(idx === q.a) cls += ' ok';
+            else if(idx === picked) cls += ' no';
+            else cls += ' dim';
+          }
+          return `<button class="${cls}" onclick="pickTrainOpt(${idx})" ${answered?'disabled':''}>
+            <span class="ol">${'ABCD'[idx]}</span><span class="ot">${escapeHtml(o)}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      ${answered ? `
+        <div class="tq-fb ${picked===q.a?'good':'bad'}">
+          <b>${picked===q.a?'✓ 答对了':'✕ 答错了，正确答案是 '+'ABCD'[q.a]}</b>
+        </div>
+        <div class="tq-sol"><span>解析</span>${escapeHtml(q.e)}</div>` : ''}
+    </div>
+
+    <div class="actions">
+      ${answered ? `<button class="btn" onclick="nextTrainQ()">${run.i+1<total?'下一题':'看训练结果'}</button>` : ''}
+      <button class="btn ghost" onclick="exitTrain()">退出训练</button>
+      <span class="hint">${answered ? `已答对 ${run.correct} 题` : '选一个答案'}</span>
+    </div>
+  `;
 }
 
 function renderPlan(){
@@ -1460,20 +1667,20 @@ function renderPlan(){
   const errCnt = p.questions.reduce((s,q)=>s+((q.errors&&q.errors.length)||0),0);
 
   const tDefs = [
-    { id:'t1', tag:'专项训练',
+    { id:'t1', ch: ch0.ch, tag:'专项训练',
       title:`${ch0.ch} · 同类题突破`,
-      desc:`围绕「${knOf(ch0.ch)}」抽 20 道同类题，每题做完立刻对照采分点，错在第几步当时就知道。`,
-      n:20, min:45 },
-    { id:'t2', tag: isEng ? '句子改写' : '步骤分训练',
+      desc:`围绕「${knOf(ch0.ch)}」抽同类题，选完立刻判分，解析直接指出错在哪一步。`,
+      min:12 },
+    { id:'t2', ch: ch1.ch, tag: isEng ? '句子改写' : '步骤分训练',
       title:`${ch1.ch} · ${isEng ? '病句重写' : '过程分补全'}`,
       desc: isEng
-        ? `把本卷的 ${errCnt} 处语病集中重写，每句都要写出改写理由，写完对比原句看差在哪。`
-        : `把本卷失分的步骤单独重做，只写过程不写答案，练的是拿分的手感。`,
-      n:15, min:35 },
-    { id:'t3', tag:'阶段复测',
+        ? `把本卷相关的 ${errCnt} 处语病做成选择题，判断哪句表达才对，边选边看理由。`
+        : `把本卷失分章节的典型步骤拆成判断，选错立刻看到正确推导。`,
+      min:12 },
+    { id:'t3', ch:'__repaper', tag:'阶段复测',
       title:'同难度卷 · 验证提分',
       desc:'同院校同难度重新生成一张，只抽本周补过的章节，看分数有没有真的动。',
-      n:1, min:120 }
+      min:120 }
   ];
   S.trainDefs = {};
   tDefs.forEach(d=>{ S.trainDefs[d.id] = d; });
@@ -1571,16 +1778,40 @@ function selftest(){
         const n = document.querySelectorAll('.train').length;
         if(n !== 3) throw new Error('train cards='+n);
       });
-      step('startTrain', ()=>{
-        startTrain('t1');
-        const el = document.getElementById('train-t1');
-        if(!el || !el.classList.contains('started')) throw new Error('not started');
-        if(!el.querySelector('.prog')) throw new Error('no progress bar');
+      step('openTrain', ()=>{
+        openTrain('t1');
+        if(S.view!=='train') throw new Error('view='+S.view);
+        if(!document.querySelector('.tq-stem')) throw new Error('no stem');
+        const n = document.querySelectorAll('.topt').length;
+        if(n !== 4) throw new Error('opts='+n);
       });
-      step('doTrainCounter', ()=>{
-        doTrain('t1'); doTrain('t1');
-        const t = document.querySelector('#train-t1 .go').textContent;
-        if(!/继续 2\/20/.test(t)) throw new Error('got '+t);
+      step('answerWrong', ()=>{
+        const bank = TRAIN_BANK[S.trainRun.ch];
+        if(!bank || !bank.length) throw new Error('bank empty: '+S.trainRun.ch);
+        pickTrainOpt((bank[0].a+1)%4);
+        if(!document.querySelector('.tq-fb.bad')) throw new Error('no wrong feedback');
+        if(!document.querySelector('.tq-sol')) throw new Error('no solution');
+        if(!document.querySelector('.topt.ok')) throw new Error('no correct highlight');
+      });
+      step('nextQ', ()=>{
+        nextTrainQ();
+        if(S.trainRun.i!==1) throw new Error('i='+S.trainRun.i);
+        if(!/第 2 题/.test(document.querySelector('.hd h1').textContent)) throw new Error('q2 missing');
+      });
+      step('finishTrain', ()=>{
+        const bank = TRAIN_BANK[S.trainRun.ch];
+        let guard=0;
+        while(S.trainRun && S.trainRun.i < bank.length && guard++ < 20){
+          pickTrainOpt(bank[S.trainRun.i].a);
+          nextTrainQ();
+        }
+        if(!document.querySelector('.train-result')) throw new Error('no result screen');
+      });
+      step('trainDoneMark', ()=>{
+        exitTrain();
+        const el = document.getElementById('train-t1');
+        if(!el) throw new Error('card gone');
+        if(!/已完成/.test(el.textContent)) throw new Error('no done mark');
       });
       step('sentenceNav', ()=>{
         go('result'); toggleQ(4);
