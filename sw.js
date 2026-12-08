@@ -4,7 +4,7 @@
    2. 激活时只有确认新缓存有页面内容，才清理旧缓存。
    3. 请求走「网络优先 + 2.5 秒超时」，没网或有网但慢，都瞬间回退缓存。 */
 
-const CACHE = 'cts-demo-v6';
+const CACHE = 'cts-demo-v7';
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {

@@ -297,6 +297,17 @@ body{
 @media (max-width:924px){
   .train-grid{grid-template-columns:1fr}
 }
+/* ---------- 批改页折叠条 ---------- */
+.q-fold{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f9f8;border:1px solid var(--line2);border-radius:10px;padding:13px 18px;margin:16px 0 14px;font-size:13px;color:var(--ink3)}
+.q-fold b{color:var(--ink);font-weight:600}
+.q-fold button{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 13px;font-size:12.5px;color:var(--brand);cursor:pointer;font-family:inherit;white-space:nowrap}
+.q-fold button:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* ---------- 答题页吸底提交 ---------- */
+.exam-submit{position:sticky;bottom:0;z-index:60;display:flex;align-items:center;gap:10px;margin-top:24px;padding:14px 0 16px;background:linear-gradient(to top,#fff 66%,rgba(255,255,255,.92));border-top:1px solid var(--line)}
+.es-l{font-size:12.5px;color:var(--ink4);letter-spacing:.3px}
+.es-sp{flex:1}
+
 /* ---------- 训练页 ---------- */
 .train-bar{display:flex;align-items:center;gap:13px;margin:4px 0 20px}
 .train-cnt{font-size:12px;color:var(--ink4);white-space:nowrap;letter-spacing:.4px}
@@ -354,90 +365,283 @@ const SCHOOLS = [
     id: 'fudan-math', school: '复旦大学', subject: '高等数学', examScore: '400 分制',
     level: '极难', lv: 'h',
     meta: [
-      {k:'题型', v:'选择/计算/证明'},
+      {k:'题型', v:'综合计算与证明'},
       {k:'证明题占比', v:'约 30%'},
       {k:'去年录取率', v:'约 5%'}
     ],
-    desc: '复旦高数是插班生中最难的一张卷。强调概念理解与严格证明，单纯刷计算题拿不到分。',
-    total: 100, refLinePct: 76, estTime: '180 分钟',
+    desc: '复旦高数是插班生中最难的一张卷。20 道综合题、120 分钟，平均每题 6 分钟，考的是熟练度和准确度，不是会不会。',
+    total: 400, refLinePct: 76, estTime: '120 分钟',
     structure: [
-      {k:'题量', v:'12', u:'题'},
+      {k:'题量', v:'20', u:'题'},
       {k:'全卷满分', v:'400', u:'分'},
-      {k:'限时', v:'180', u:'分钟'},
-      {k:'节选', v:'5', u:'题'}
+      {k:'限时', v:'120', u:'分钟'},
+      {k:'线代占', v:'60', u:'分'}
     ],
     weights: [
-      {name:'极限与连续', pct:22},
-      {name:'一元微分学', pct:26},
-      {name:'一元积分学', pct:24},
-      {name:'无穷级数', pct:16},
-      {name:'多元微分学', pct:12}
+      {name:'极限与连续', pct:20},
+      {name:'一元微分学', pct:25},
+      {name:'一元积分学', pct:20},
+      {name:'无穷级数', pct:10},
+      {name:'多元微分学', pct:10},
+      {name:'线性代数', pct:15}
     ],
-    chapterWeight: {'极限与连续':22,'一元微分学':26,'一元积分学':24,'无穷级数':16,'多元微分学':12},
+    chapterWeight: {'极限与连续':20,'一元微分学':25,'一元积分学':20,'无穷级数':10,'多元微分学':10,'线性代数':15},
     questions: [
       {
-        id:1, type:'选择', points:20, chapter:'一元微分学', kn:['函数极值','闭区间最值'],
-        stem:'设 f(x) = x³ − 3x，则 f(x) 在区间 [−2, 2] 上的最大值为（　）',
-        options:['A. 2','B. 4','C. 6','D. 0'],
-        answer:'A',
-        studentAnswer:'B',
-        explain:'f′(x)=3x²−3，令 f′(x)=0 得 x=±1。比较端点与驻点：f(−2)=−2，f(−1)=2，f(1)=−2，f(2)=2。最大值为 2，在 x=−1 与 x=2 处取得。',
+        id:1, type:'选择', points:20, chapter:'极限与连续', kn:['等价无穷小'],
+        stem:'lim(x→0) (1 − cos x)/x² = （　）',
+        options:['A. 0','B. 1/2','C. 1','D. 2'],
+        answer:'B', studentAnswer:'C',
+        explain:'1 − cos x ~ x²/2，故极限为 1/2。这是等价无穷小替换里最常被记错的一个，容易和 sin x/x 的结论混。',
         got:0
       },
       {
-        id:2, type:'计算', points:30, chapter:'极限与连续', kn:['洛必达法则','等价无穷小'],
-        stem:'求极限：lim(x→0) (e^x − 1 − x) / x²',
-        studentAnswer:'原式 = lim(x→0) (e^x − 1) / (2x) = lim(x→0) e^x / 2 = 1/2',
+        id:2, type:'计算', points:20, chapter:'极限与连续', kn:['洛必达法则','等价无穷小'],
+        stem:'求极限：lim(x→0) (e^x − 1 − x)/x²',
+        studentAnswer:'原式 = lim(x→0) (e^x − 1)/(2x) = lim(x→0) e^x/2 = 1/2',
         answer:'1/2',
         steps:[
-          {t:'判断为 0/0 型，说明可使用洛必达法则', pt:8, ok:true},
-          {t:'第一次求导：(e^x − 1 − x)′ = e^x − 1，(x²)′ = 2x', pt:8, ok:true},
-          {t:'第二次求导：(e^x − 1)′ = e^x，(2x)′ = 2', pt:8, ok:true},
-          {t:'代入 x=0 得 1/2，结论正确', pt:6, ok:true}
+          {t:'判断为 0/0 型，说明可适用洛必达法则', pt:5, ok:true},
+          {t:'第一次求导：(e^x − 1 − x)′ = e^x − 1，(x²)′ = 2x', pt:5, ok:true},
+          {t:'说明第二次求导前仍为 0/0 型，验证适用条件', pt:5, ok:false},
+          {t:'第二次求导并代入得 1/2，结论正确', pt:5, ok:true}
         ],
-        got:30,
-        explain:'过程完整、结论正确。严格写法应在第二步前说明「仍为 0/0 型，再次使用洛必达」，演示卷按采分点计满分。'
+        got:15,
+        explain:'两次求导都做对了，但中间没有验证第二次仍是 0/0 型就直接再用了一次洛必达。结果对，过程有漏洞——复旦的卷子会在这里扣分。'
       },
       {
-        id:3, type:'证明', points:30, chapter:'一元微分学', kn:['单调性','不等式证明'],
-        stem:'证明：当 x > 0 时，x − x²/2 < ln(1 + x) < x。',
-        studentAnswer:'设 f(x) = ln(1+x) − x + x²/2，则 f(0)=0。f′(x) = 1/(1+x) − 1 + x = x²/(1+x) > 0，故 f(x) 在 x>0 上单调递增，f(x) > f(0) = 0，左边得证。右侧同理可用 g(x) = x − ln(1+x) 证明。',
-        answer:'见解析',
+        id:3, type:'计算', points:20, chapter:'极限与连续', kn:['重要极限','指数化'],
+        stem:'求极限：lim(x→∞) (1 + 2/x)^x',
+        studentAnswer:'令 t = x/2，则 x = 2t。原式 = lim(t→∞) (1 + 1/t)^(2t) = [lim(1+1/t)^t]² = e²',
+        answer:'e²',
         steps:[
-          {t:'构造函数 f(x) = ln(1+x) − x + x²/2，并指出 f(0)=0', pt:6, ok:true},
-          {t:'求导并化简为 x²/(1+x)，判断在 x>0 时为正', pt:8, ok:true},
-          {t:'由单调性得 f(x) > f(0)=0，左边不等式成立', pt:6, ok:true},
-          {t:'右侧需独立构造 g(x)=x−ln(1+x) 完成完整论证', pt:10, ok:false}
+          {t:'识别为 1^∞ 型，想到指数化或变量代换', pt:5, ok:true},
+          {t:'令 t = x/2，把式子化为标准形式 (1 + 1/t)^t', pt:8, ok:true},
+          {t:'正确代换成 (1+1/t)^(2t)，指数处理后为平方', pt:4, ok:true},
+          {t:'由重要极限得 e²', pt:3, ok:true}
         ],
         got:20,
-        explain:'左半边论证完整。右侧仅写「同理可用」，未给出构造与求导过程，证明题不接受省略，扣除 10 分。'
+        explain:'代换干净、指数处理正确。这类题最怕直接写 e² 不给过程，你这一步做得很稳。'
       },
       {
-        id:4, type:'计算', points:20, chapter:'一元积分学', kn:['分部积分法'],
+        id:4, type:'计算', points:20, chapter:'极限与连续', kn:['连续定义','有界函数'],
+        stem:'设 f(x) = x·sin(1/x)（x ≠ 0），f(0) = 0。判断 f(x) 在 x = 0 处是否连续，并说明理由。',
+        studentAnswer:'当 x→0 时，|sin(1/x)| ≤ 1，所以 |x·sin(1/x)| ≤ |x| → 0。因此 lim(x→0) f(x) = 0 = f(0)，f(x) 在 x=0 处连续。',
+        answer:'连续',
+        steps:[
+          {t:'指出 sin(1/x) 有界，|sin(1/x)| ≤ 1', pt:7, ok:true},
+          {t:'说明有界函数乘无穷小仍为无穷小', pt:8, ok:true},
+          {t:'比较极限与函数值，结论正确', pt:5, ok:true}
+        ],
+        got:20,
+        explain:'有界乘无穷小这一步用得很准。这类题不少学生只会说「振荡」，其实振荡不影响连续性。'
+      },
+      {
+        id:5, type:'选择', points:20, chapter:'一元微分学', kn:['闭区间最值'],
+        stem:'f(x) = x³ − 3x 在区间 [−2, 2] 上的最大值是（　）',
+        options:['A. 2','B. 4','C. 6','D. 0'],
+        answer:'A', studentAnswer:'B',
+        explain:'f′(x)=3x²−3，驻点 x=±1。比较 f(−2)=−2、f(−1)=2、f(1)=−2、f(2)=2，最大值为 2。只看驻点、忘了端点，是这道题最常见的错法。',
+        got:0
+      },
+      {
+        id:6, type:'计算', points:20, chapter:'一元微分学', kn:['乘积法则','复合函数求导'],
+        stem:'求导数：y = e^(2x)·cos x',
+        studentAnswer:'y′ = 2e^(2x)·cos x',
+        answer:'y′ = e^(2x)(2cos x − sin x)',
+        steps:[
+          {t:'识别为乘积，写出 (uv)′ = u′v + uv′ 的框架', pt:8, ok:true},
+          {t:'u′ = 2e^(2x) 计算正确', pt:4, ok:true},
+          {t:'v′ = −sin x 漏算，整项 uv′ 缺失', pt:0, ok:false},
+          {t:'合并化简得 e^(2x)(2cos x − sin x)', pt:8, ok:false}
+        ],
+        got:12,
+        explain:'只求了第一项，第二项 −e^(2x)sin x 整个漏掉。乘积法则的第二个加号是必须写全的，不是可选项。'
+      },
+      {
+        id:7, type:'计算', points:20, chapter:'一元微分学', kn:['隐函数求导'],
+        stem:'设 x² + y² = 1，求 dy/dx。',
+        studentAnswer:'两边对 x 求导：2x + 2y·y′ = 0，解得 y′ = −x/y（y ≠ 0）。',
+        answer:'y′ = −x/y',
+        steps:[
+          {t:'对等式两边同时求导，把 y 视为 x 的函数', pt:8, ok:true},
+          {t:'y² 求导得 2y·y′，链式法则用对', pt:7, ok:true},
+          {t:'解出 y′ 并注明 y ≠ 0', pt:5, ok:true}
+        ],
+        got:20,
+        explain:'标准解法，还补了 y ≠ 0 的条件，这是加分项。'
+      },
+      {
+        id:8, type:'证明', points:20, chapter:'一元微分学', kn:['单调性','不等式证明'],
+        stem:'证明：当 x > 0 时，x − x²/2 < ln(1 + x) < x。',
+        studentAnswer:'设 f(x) = ln(1+x) − x + x²/2，则 f(0)=0。f′(x) = 1/(1+x) − 1 + x = x²/(1+x) > 0（x>0），故 f(x) 单调递增，f(x) > f(0) = 0，左边得证。右侧同理，构造 g(x) = x − ln(1+x) 可得。',
+        answer:'见解析',
+        steps:[
+          {t:'构造函数 f(x) = ln(1+x) − x + x²/2 并指出 f(0)=0', pt:6, ok:true},
+          {t:'求导化简为 x²/(1+x)，判断在 x>0 时为正', pt:6, ok:true},
+          {t:'由单调性得左侧不等式成立', pt:4, ok:true},
+          {t:'右侧独立构造 g(x) 并完整求导论证', pt:4, ok:false}
+        ],
+        got:16,
+        explain:'左半边完整。右侧只写了「同理」，没给构造和求导过程——证明题不接受省略，这一半的分数拿不到。'
+      },
+      {
+        id:9, type:'计算', points:20, chapter:'一元微分学', kn:['函数极值','二阶导数判别'],
+        stem:'求函数 y = x³ − 3x² + 1 的极值。',
+        studentAnswer:'y′ = 3x² − 6x = 3x(x − 2)。令 y′=0 得 x=0 或 x=2。',
+        answer:'极大值 y(0)=1，极小值 y(2)=−3',
+        steps:[
+          {t:'求导并因式分解，求出驻点 x=0 与 x=2', pt:6, ok:true},
+          {t:'用二阶导数或一阶导符号变化判断极大极小', pt:8, ok:false},
+          {t:'代入求极值 y(0)=1、y(2)=−3', pt:6, ok:false}
+        ],
+        got:6,
+        explain:'停在驻点就没有往下走。求极值三步：求驻点、判断类型、算函数值，少一步都拿不到分。'
+      },
+      {
+        id:10, type:'计算', points:20, chapter:'一元积分学', kn:['分部积分法'],
         stem:'计算定积分：∫₀¹ x·e^x dx',
         studentAnswer:'∫₀¹ x·e^x dx = [x·e^x − e^x]₀¹ = (e − e) − (0 − 1) = 1',
         answer:'1',
         steps:[
-          {t:'识别为幂函数乘指数函数，采用分部积分', pt:5, ok:true},
-          {t:'令 u=x, dv=e^x dx，得 uv − ∫v du 形式正确', pt:8, ok:true},
-          {t:'原函数写成 x·e^x − e^x，正确', pt:4, ok:true},
+          {t:'识别为幂函数乘指数函数，采用分部积分', pt:7, ok:true},
+          {t:'u=x、dv=e^x dx，写出 uv − ∫v du', pt:7, ok:true},
+          {t:'原函数 x·e^x − e^x 正确', pt:3, ok:true},
           {t:'代入上下限，结果为 1', pt:3, ok:true}
         ],
         got:20,
-        explain:'过程与结论均正确，采分点全部命中。'
+        explain:'过程干净，上下限代入正确。'
       },
       {
-        id:5, type:'计算', points:20, chapter:'无穷级数', kn:['裂项相消','p 级数判敛'],
+        id:11, type:'计算', points:20, chapter:'一元积分学', kn:['分部积分法','对数函数积分'],
+        stem:'计算不定积分：∫ x·ln x dx',
+        studentAnswer:'令 u = ln x，dv = x dx，则 du = (1/x)dx，v = x²/2。原式 = (x²/2)ln x − ∫(x²/2)(1/x)dx = (x²/2)ln x − x²/4 + C',
+        answer:'(x²/2)ln x − x²/4 + C',
+        steps:[
+          {t:'选 u 与 dv，写出分部积分公式', pt:7, ok:true},
+          {t:'v = x²/2，代入 uv − ∫v du', pt:7, ok:true},
+          {t:'化简 ∫(x/2)dx = x²/4', pt:4, ok:true},
+          {t:'结果加常数 C', pt:2, ok:true}
+        ],
+        got:20,
+        explain:'对数函数放在 u、幂函数放在 dv，选法正确。常数 C 没漏。'
+      },
+      {
+        id:12, type:'计算', points:20, chapter:'一元积分学', kn:['三角积分','换元法'],
+        stem:'计算定积分：∫₀^(π/2) sin³x dx',
+        studentAnswer:'∫ sin³x dx = ∫(1 − cos²x)sin x dx，令 u = cos x 得 −u + u³/3。',
+        answer:'2/3',
+        steps:[
+          {t:'利用 sin²x + cos²x = 1 降次，拆成 sin x 与 cos²x·sin x', pt:8, ok:true},
+          {t:'换元求原函数，得 −cos x + cos³x/3', pt:6, ok:true},
+          {t:'代入上下限 0 与 π/2 计算数值', pt:6, ok:false}
+        ],
+        got:14,
+        explain:'原函数求对了，但没代上下限。区间 [0, π/2] 是最容易算的区间，这一步丢掉太可惜。'
+      },
+      {
+        id:13, type:'计算', points:20, chapter:'一元积分学', kn:['配方','反三角函数积分'],
+        stem:'计算不定积分：∫ dx/(x² + 2x + 5)',
+        studentAnswer:'x² + 2x + 5 = (x+1)² + 4。原式 = ∫ d(x+1)/((x+1)² + 2²) = (1/2)arctan((x+1)/2) + C',
+        answer:'(1/2)arctan((x+1)/2) + C',
+        steps:[
+          {t:'配方为 (x+1)² + 4', pt:8, ok:true},
+          {t:'套用 ∫du/(u²+a²) = (1/a)arctan(u/a) + C', pt:8, ok:true},
+          {t:'结果正确并加常数 C', pt:4, ok:true}
+        ],
+        got:20,
+        explain:'配方和公式都对，a=2 时系数 1/2 也没丢。'
+      },
+      {
+        id:14, type:'计算', points:20, chapter:'无穷级数', kn:['裂项相消','比较判敛'],
         stem:'判断级数 ∑(n=1→∞) 1/(n²+n) 是否收敛；若收敛，求其和。',
-        studentAnswer:'因为 1/(n²+n) ~ 1/n²，而 ∑1/n² 收敛，所以原级数收敛。和未求出。',
+        studentAnswer:'因为 1/(n²+n) ~ 1/n²，而 ∑1/n² 收敛，由比较判别法知原级数收敛。和未求出。',
         answer:'收敛，和为 1',
         steps:[
-          {t:'判断收敛性，指出与 ∑1/n² 同阶（或裂项后部分和收敛）', pt:8, ok:true},
-          {t:'裂项：1/(n²+n) = 1/n − 1/(n+1)', pt:8, ok:false},
-          {t:'部分和 S_n = 1 − 1/(n+1)，取极限得和 = 1', pt:4, ok:false}
+          {t:'指出 1/(n²+n) 与 1/n² 同阶，判定收敛', pt:8, ok:true},
+          {t:'裂项：1/(n²+n) = 1/n − 1/(n+1)', pt:6, ok:false},
+          {t:'部分和 S_n = 1 − 1/(n+1)，取极限得和 1', pt:6, ok:false}
         ],
         got:8,
-        explain:'只用比较判别法说明了收敛，未裂项求和。本题分值一半在「求其和」，需写出裂项与部分和极限。'
+        explain:'判敛做对了，但题目问的是「若收敛，求其和」，一半分值在这里。能裂项的级数一定要裂，否则等于做了一半。'
+      },
+      {
+        id:15, type:'计算', points:20, chapter:'无穷级数', kn:['幂级数','收敛半径'],
+        stem:'求幂级数 ∑(n=1→∞) n·xⁿ 的收敛域。',
+        studentAnswer:'ρ = lim |a(n+1)/a(n)| = lim (n+1)/n = 1，所以收敛半径 R = 1，收敛域为 (−1, 1)。',
+        answer:'收敛域为 (−1, 1)',
+        steps:[
+          {t:'用比值法求收敛半径 R=1', pt:8, ok:true},
+          {t:'分别判断 x=1 与 x=−1 两个端点的敛散性', pt:8, ok:false},
+          {t:'给出完整收敛域', pt:4, ok:true}
+        ],
+        got:12,
+        explain:'R=1 对，但端点没判。x=±1 时通项 n·(±1)ⁿ 不趋于 0，两端都发散——不判端点就写开区间，是运气好，不是做对。'
+      },
+      {
+        id:16, type:'计算', points:20, chapter:'多元微分学', kn:['偏导数','全微分'],
+        stem:'设 z = x²y + y³，求 ∂z/∂x、∂z/∂y 及全微分 dz。',
+        studentAnswer:'∂z/∂x = 2xy，∂z/∂y = x² + 3y²，dz = 2xy dx + (x² + 3y²) dy',
+        answer:'∂z/∂x = 2xy，∂z/∂y = x² + 3y²，dz = 2xy dx + (x²+3y²) dy',
+        steps:[
+          {t:'求 ∂z/∂x 时把 y 当常数，得 2xy', pt:7, ok:true},
+          {t:'求 ∂z/∂y 时把 x 当常数，得 x² + 3y²', pt:7, ok:true},
+          {t:'按 dz = z_x dx + z_y dy 写出全微分', pt:6, ok:true}
+        ],
+        got:20,
+        explain:'偏导和全微分都正确，结构完整。'
+      },
+      {
+        id:17, type:'计算', points:20, chapter:'多元微分学', kn:['二元函数极值','驻点'],
+        stem:'求函数 f(x,y) = x² + y² − 2x − 4y 的极值。',
+        studentAnswer:'∂f/∂x = 2x − 2 = 0 得 x = 1；∂f/∂y = 2y − 4 = 0 得 y = 2。f(1,2) = 1 + 4 − 2 − 8 = −5，所以极小值为 −5。',
+        answer:'极小值 f(1,2) = −5',
+        steps:[
+          {t:'求偏导并解出驻点 (1, 2)', pt:8, ok:true},
+          {t:'用 AC − B² 判别式判断是极小值', pt:6, ok:false},
+          {t:'求出极值 −5', pt:6, ok:true}
+        ],
+        got:14,
+        explain:'驻点和数值都对，但直接说「所以是极小值」没有依据。二元函数必须用 A=f_xx、B=f_xy、C=f_yy 判别，否则可能是鞍点。'
+      },
+      {
+        id:18, type:'计算', points:20, chapter:'线性代数', kn:['行列式计算'],
+        stem:'计算行列式 D = | 1 2 3 ; 4 5 6 ; 7 8 9 |',
+        studentAnswer:'按第一行展开：1·(5·9 − 6·8) − 2·(4·9 − 6·7) + 3·(4·8 − 5·7) = 1·(−3) − 2·(−6) + 3·(−3) = −3 + 12 − 9 = 0',
+        answer:'0',
+        steps:[
+          {t:'按第一行展开，代数余子式符号 (−1)^(1+j) 正确', pt:9, ok:true},
+          {t:'三个二阶行列式计算无误', pt:7, ok:true},
+          {t:'求和得 0', pt:4, ok:true}
+        ],
+        got:20,
+        explain:'展开准确，符号没有出错。这个行列式三行成等差，结果必然是 0，能算对说明基本功扎实。'
+      },
+      {
+        id:19, type:'计算', points:20, chapter:'线性代数', kn:['逆矩阵'],
+        stem:'设 A = [ 1 2 ; 3 4 ]，求 A⁻¹。',
+        studentAnswer:'|A| = 1·4 − 2·3 = −2。A⁻¹ = (1/−2)·[ 4 −2 ; −3 1 ] = [ −2 1 ; 1.5 0.5 ]',
+        answer:'A⁻¹ = [ −2 1 ; 3/2 −1/2 ]',
+        steps:[
+          {t:'求行列式 |A| = −2，判断可逆', pt:7, ok:true},
+          {t:'写出伴随矩阵 [ 4 −2 ; −3 1 ]', pt:7, ok:true},
+          {t:'除以行列式，结果正确', pt:6, ok:false}
+        ],
+        got:14,
+        explain:'最后一步除以 −2 时，伴随矩阵右下角的 1 变成了 0.5，符号也丢了。伴随矩阵法最容易错在这一步，建议用 AA⁻¹ = E 验算。'
+      },
+      {
+        id:20, type:'计算', points:20, chapter:'线性代数', kn:['特征值'],
+        stem:'求矩阵 A = [ 2 1 ; 1 2 ] 的特征值。',
+        studentAnswer:'|λE − A| = | λ−2 −1 ; −1 λ−2 | = (λ−2)² − 1 = λ² − 4λ + 3 = 0，解得 λ₁ = 1，λ₂ = 3。',
+        answer:'λ₁ = 1，λ₂ = 3',
+        steps:[
+          {t:'写出特征方程 |λE − A| = 0', pt:8, ok:true},
+          {t:'展开得 λ² − 4λ + 3 = 0', pt:7, ok:true},
+          {t:'解出两个特征值', pt:5, ok:true}
+        ],
+        got:20,
+        explain:'特征方程和求解都正确。'
       }
     ]
   },
@@ -950,7 +1154,7 @@ const CHAPTER_ADVICE = {
 /* =========================================================
    状态与路由
    ========================================================= */
-const S = {view:'select', paper:null, answers:{}, expanded:{}, fromPhoto:{}, sentIdx:{}, trainRun:null, trainDone:{}, trainDefs:{}};
+const S = {view:'select', paper:null, answers:{}, expanded:{}, fromPhoto:{}, sentIdx:{}, trainRun:null, trainDone:{}, trainDefs:{}, showAll:false};
 const STEPS = [
   {id:'select', label:'选择院校'},
   {id:'paper', label:'生成试卷'},
@@ -987,7 +1191,7 @@ function render(){
 
 function restart(){
   S.paper=null; S.answers={}; S.expanded={}; S.fromPhoto={};
-  S.sentIdx={}; S.trainRun=null; S.trainDone={}; S.trainDefs={};
+  S.sentIdx={}; S.trainRun=null; S.trainDone={}; S.trainDefs={}; S.showAll=false;
   go('select');
 }
 
@@ -1054,12 +1258,18 @@ function renderPaper(){
     <div class="paper-hero">
       <div class="ph-top">
         <div>
-          <div class="ph-title">${p.examScore}　模拟卷（演示节选）</div>
-          <div class="ph-desc">按该校近年题型比例与章节权重生成，节选 ${p.structure.find(s=>s.k==='节选')?.v||'5'} 道题用于演示，题型结构与真实考试一致。</div>
+          <div class="ph-title">${p.examScore}　模拟卷</div>
+          <div class="ph-desc">${(()=>{
+            const declared = parseInt((p.structure.find(s=>s.k==='题量')||{}).v || '0');
+            const sum = p.questions.reduce((a,q)=>a+q.points,0);
+            return p.questions.length >= declared
+              ? `按该校近年题型比例与章节权重生成：共 ${p.questions.length} 题，满分 ${sum} 分，限时 ${p.estTime}。题量与结构对齐真实考试。`
+              : `按该校真实卷面结构生成。本次演示抽取 ${p.questions.length} 道代表性题目，真实卷 ${declared} 题、满分 ${p.total} 分。`;
+          })()}</div>
         </div>
         <div class="ph-score">
           <div class="n">${p.questions.reduce((s,q)=>s+q.points,0)}</div>
-          <div class="t">节选题总分</div>
+          <div class="t">全卷总分</div>
         </div>
       </div>
       <div class="struct">
@@ -1177,10 +1387,11 @@ function renderExam(){
       <span class="lab" style="margin-left:auto">用于对比不同作答水平下的分数与强化方案</span>
     </div>
     ${p.questions.map(q=>renderQuestion(q)).join('')}
-    <div class="actions">
-      <button class="btn" onclick="submitPaper()">提交试卷</button>
+    <div class="exam-submit">
+      <span class="es-l">共 ${p.questions.length} 题 · 已作答 ${p.questions.filter(q=>(S.answers[q.id]||'').trim()).length} 题</span>
+      <span class="es-sp"></span>
       <button class="btn ghost" onclick="go('paper')">返回</button>
-      <span class="hint">已作答 ${p.questions.length} / ${p.questions.length} 题</span>
+      <button class="btn" onclick="submitPaper()">提交试卷</button>
     </div>
   `;
 }
@@ -1289,6 +1500,9 @@ function renderResult(){
   const p = S.paper, {got, full, pct} = calcScore();
   const refLine = Math.round(full * (p.refLinePct || 72) / 100);
   const wrongQ = p.questions.filter(q=>q.got < q.points);
+  const okQ = p.questions.filter(q=>q.got >= q.points);
+  const okSum = okQ.reduce((a,q)=>a+q.points,0);
+  const shown = S.showAll ? p.questions : wrongQ;
   app.innerHTML = `
     <div class="hd">
       <div class="eyebrow">Step 04 · <b>智能批改</b></div>
@@ -1315,7 +1529,12 @@ function renderResult(){
       </div>
     </div>
 
-    ${p.questions.map(q=>renderResultItem(q)).join('')}
+    <div class="q-fold">
+      <span>本次共 ${p.questions.length} 题：失分 <b>${wrongQ.length}</b> 题${okQ.length?`，全对 ${okQ.length} 题（共 ${okSum} 分）`:''}</span>
+      <button onclick="toggleAll()">${S.showAll?'只看失分题':`展开全部 ${p.questions.length} 题`}</button>
+    </div>
+
+    ${shown.map(q=>renderResultItem(q)).join('')}
 
     <div class="actions">
       <button class="btn accent" onclick="go('plan')">生成强化学习计划</button>
@@ -1453,6 +1672,7 @@ function renderResultItem(q){
   </div>`;
 }
 
+function toggleAll(){ S.showAll = !S.showAll; render(); }
 function toggleQ(id){
   S.expanded[id] = !S.expanded[id];
   const el = document.getElementById('body-'+id);
